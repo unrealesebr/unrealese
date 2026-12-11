@@ -826,7 +826,8 @@ body.has-reveal .reveal.is-in{opacity:1;transform:none}
 
 @media (max-width:640px){
   .doc{width:100%;margin:0;border-radius:0}
-  .fields div{grid-template-columns:1fr;gap:4px}
+  .fields div{grid-template-columns:1fr;gap:2px;padding:4px 0;box-shadow:none}
+  .fields div:last-child{padding-bottom:0}
   /* convite para descer até os serviços */
   .peek{
     display:flex;
