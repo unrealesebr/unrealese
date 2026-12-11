@@ -1,0 +1,851 @@
+/* ═══════════════════════════════════════════════════════════════════
+   AquaZinc — Orçamento de serviço
+   Página cedida pela UNREALESE para a AquaZinc apresentar orçamentos
+   aos clientes dela.
+
+   Estrutura de nota de orçamento (faixa de topo, quadro do cliente com
+   o total, tabela, resumo, condições, assinatura) vestida com a
+   identidade da AquaZinc: preto, laranja e branco, faixas diagonais e
+   quinas em L do uniforme, títulos em itálico pesado como o logotipo.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root{
+  --orange:#FFA600;
+  --black:#0B0B0B;
+  --page:#0F0F0F;
+  --sheet:#181818;
+  --card:#222;
+  --line:rgba(255,255,255,.12);
+  --ink:#fff;
+  --muted:rgba(255,255,255,.6);
+
+  --ease:cubic-bezier(.22,1,.36,1);
+
+  --doc:1120px;
+  --in:clamp(18px,4.2vw,56px);       /* recuo interno da folha */
+  --gap:clamp(12px,1.4vw,18px);
+  --radius:clamp(14px,1.4vw,20px);
+
+  /* título em duas linhas longas ("impermeabilização de telhas"): o
+     corpo é menor que o de um título curto para caber ao lado do logo */
+  --fs-display:clamp(1.55rem,4vw,3.2rem);
+  --fs-title:clamp(1.5rem,2.6vw,2.2rem);
+  --fs-stat:clamp(1.9rem,3.4vw,2.9rem);
+  --fs-body:clamp(.95rem,1.05vw,1.02rem);
+  --fs-small:clamp(.86rem,.95vw,.92rem);
+  --fs-micro:11.5px;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+
+body{
+  margin:0;
+  background:var(--page);
+  color:var(--ink);
+  font-family:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-weight:400;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+img,svg{display:block;max-width:100%}
+p,dl,dd{margin:0}
+
+/* Campo ainda sem dado real: sublinhado laranja tracejado, para não
+   passar despercebido antes de a página ir para o cliente. */
+.tbd{
+  text-decoration:underline dashed rgba(255,166,0,.85);
+  text-decoration-thickness:1px;
+  text-underline-offset:4px;
+}
+.tbd--dark{text-decoration-color:rgba(11,11,11,.6)}
+
+/* ── Diagramação do texto ─────────────────────────────────────────────
+   Textos curtos (descrições, etapas, faixa, lema) com linhas de largura
+   parecida: o navegador redistribui as palavras em vez de encher a
+   primeira linha e largar o resto. Nos demais, "pretty" evita a última
+   linha com uma palavra só. Onde o navegador não suporta, o &nbsp;
+   entre as duas últimas palavras no HTML segura a viúva. */
+p,li{text-wrap:pretty}
+.row__name,
+.row__desc,
+.steps__desc,
+.band__text,
+.foot__motto,
+.sign__role{text-wrap:balance}
+
+/* Rótulo em caixa alta — o mesmo em toda a folha */
+.label{
+  margin-bottom:12px;
+  font-size:var(--fs-micro);
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--orange);
+}
+.label--dark{color:rgba(11,11,11,.7)}
+.items__label{display:none}
+
+/* ── A folha ─────────────────────────────────────────────────────── */
+
+.doc{
+  width:min(100% - 2 * clamp(0px,3vw,40px),var(--doc));
+  margin:clamp(0px,3vw,40px) auto 0;
+  background:var(--sheet);
+  border-radius:var(--radius);
+  overflow:hidden;
+  box-shadow:0 0 0 1px var(--line),0 40px 80px -40px rgba(0,0,0,.9);
+}
+
+/* ── Faixa de topo ───────────────────────────────────────────────── */
+
+.head{
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:clamp(22px,3vw,36px);
+  /* o fundo extra embaixo é onde o quadro do cliente sobe */
+  padding:clamp(28px,4vw,52px) var(--in) clamp(80px,9vw,120px);
+  background:var(--black);
+  overflow:hidden;
+}
+
+/* As faixas ficam no canto direito, fora da linha do título: com
+   "impermeabilização de telhas" o título ocupa quase a folha inteira. */
+.head__stripes{
+  position:absolute;
+  z-index:-1;
+  top:0;bottom:0;
+  right:0;
+  width:min(28%,320px);
+  height:100%;
+  pointer-events:none;
+}
+.head__main{max-width:74%}
+.st{transform-box:view-box;animation:slideIn 1s var(--ease) both}
+.st--w{fill:#fff;animation-delay:.08s}
+.st--o{fill:var(--orange);animation-delay:.18s}
+
+@keyframes slideIn{
+  from{opacity:0;transform:translate(40px,-60px)}
+  to{opacity:1;transform:none}
+}
+
+.head__title{
+  margin:0;
+  font-size:var(--fs-display);
+  font-weight:800;
+  font-style:italic;
+  text-transform:uppercase;
+  letter-spacing:-.01em;
+  line-height:.92;
+  animation:rise .9s var(--ease) both;
+}
+.head__title .line{display:block}
+.head__title em{font-style:italic;color:var(--orange)}
+
+.head__meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 28px;
+  margin-top:clamp(16px,2vw,24px);
+  animation:rise .9s var(--ease) .08s both;
+}
+.head__meta div{display:flex;gap:10px;align-items:baseline}
+.head__meta dt,
+.fields dt,
+.sum__calc dt{
+  font-size:var(--fs-micro);
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.head__meta dd{font-size:var(--fs-body);font-weight:600}
+
+.head__logo{
+  flex:none;
+  width:clamp(170px,20vw,250px);
+  height:auto;
+  animation:rise .9s var(--ease) .12s both;
+}
+
+/* ── Quadro do cliente + total ───────────────────────────────────── */
+
+.bill{
+  position:relative;
+  z-index:2;
+  display:grid;
+  grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+  gap:var(--gap);
+  margin:calc(clamp(80px,9vw,120px) * -1 + 28px) var(--in) 0;
+  padding:clamp(14px,1.6vw,20px);
+  border-radius:var(--radius);
+  background:var(--card);
+  box-shadow:inset 0 0 0 1px var(--line),0 24px 50px -24px rgba(0,0,0,.85);
+  animation:rise .9s var(--ease) .18s both;
+}
+
+.bill__to{padding:clamp(6px,1vw,12px) clamp(6px,1vw,14px)}
+
+.fields div{
+  display:grid;
+  grid-template-columns:9em 1fr;
+  gap:12px;
+  align-items:baseline;
+  padding:12px 0;
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.08);
+}
+.fields div:first-child{padding-top:0}
+.fields div:last-child{box-shadow:none;padding-bottom:0}
+.fields dd{font-size:var(--fs-body);font-weight:600;overflow-wrap:anywhere}
+.fields a{color:inherit;text-decoration:none;transition:color .25s ease}
+.fields a:hover,.fields a:focus-visible{color:var(--orange)}
+
+/* O total, em laranja cheio: é o que o cliente procura primeiro */
+.bill__total{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:clamp(18px,2vw,26px);
+  border-radius:calc(var(--radius) - 6px);
+  background:var(--orange);
+  color:var(--black);
+}
+.total{
+  display:flex;
+  align-items:baseline;
+  gap:.18em;
+  font-size:var(--fs-stat);
+  font-weight:800;
+  font-style:italic;
+  line-height:1;
+}
+.total__cur{font-size:.48em;font-weight:700}
+.bill__note{
+  margin-top:8px;
+  font-size:var(--fs-small);
+  font-weight:600;
+  color:rgba(11,11,11,.72);
+}
+
+/* Quina em L, só contorno, como na manga do uniforme */
+.bill__corner{
+  position:absolute;
+  right:14px;bottom:14px;
+  width:30px;height:30px;
+  border-right:5px solid var(--black);
+  border-bottom:5px solid var(--black);
+  opacity:.85;
+}
+
+/* ── Tabela de serviços ──────────────────────────────────────────── */
+
+.items{padding:clamp(40px,5vw,64px) var(--in) 0}
+
+/* Colunas de número enxutas (qtd. é sempre curta) para a coluna do
+   serviço ter largura de leitura — espremida, a descrição quebrava
+   em linhas de três palavras. */
+.row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 9em 3.5em 9em;
+  column-gap:clamp(16px,3vw,48px);
+  align-items:start;
+}
+.row--head{
+  padding:0 0 12px;
+  font-size:var(--fs-micro);
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--muted);
+  box-shadow:inset 0 -2px 0 var(--orange);
+}
+.row--head span:nth-child(n+2),
+.cell{text-align:right}
+
+.row:not(.row--head){
+  padding:clamp(24px,2.8vw,34px) 0;
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.08);
+}
+.row:last-child{box-shadow:none}
+
+.row__name{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:clamp(1.1rem,1.5vw,1.3rem);
+  font-weight:800;
+  font-style:italic;
+  text-transform:uppercase;
+}
+.row__name::before{
+  content:"";
+  flex:none;
+  width:12px;height:5px;
+  background:var(--orange);
+  transform:skewX(-30deg);
+}
+.row__desc{
+  max-width:60ch;
+  margin-top:8px;
+  padding-left:22px;
+  font-size:var(--fs-body);
+  line-height:1.6;
+  color:var(--muted);
+}
+/* números alinhados com a linha do nome do serviço */
+.cell{
+  padding-top:.2em;
+  font-size:var(--fs-body);
+  font-weight:500;
+  color:rgba(255,255,255,.85);
+  white-space:nowrap;
+}
+.cell--sub{font-weight:700;color:#fff}
+
+/* Etapas de um serviço: diagrama, não lista. Três nós numerados ligados
+   por uma linha laranja, cada um com um título curto e uma linha de
+   apoio. As frases inteiras do PDF, empilhadas, poluíam o serviço. */
+/* faixa própria da linha: ocupa as quatro colunas da tabela */
+.row__extra{grid-column:1 / -1}
+.steps__label{
+  margin:24px 0 14px 22px;
+  font-size:var(--fs-micro);
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--orange);
+}
+.steps{
+  --node:30px;
+  display:grid;
+  /* a coluna nunca fica mais estreita que a palavra mais longa do
+     título ("IMPERMEABILIZAÇÃO"), senão os títulos se encostam */
+  grid-template-columns:repeat(3,minmax(min-content,1fr));
+  gap:var(--sgap);
+  --sgap:clamp(20px,3vw,44px);
+  max-width:none;
+  margin:0 0 0 22px;
+  padding:0;
+  list-style:none;
+}
+.steps li{position:relative}
+/* linha que liga um nó ao seguinte, atravessando o vão da grade:
+   ::after é o trilho apagado, ::before é o preenchimento que corre */
+.steps li:not(:last-child)::after,
+.steps li:not(:last-child)::before{
+  content:"";
+  position:absolute;
+  top:calc(var(--node) / 2 - 1px);
+  left:calc(var(--node) + 8px);
+  right:calc(8px - var(--sgap));
+  height:2px;
+}
+.steps li:not(:last-child)::after{background:rgba(255,166,0,.22)}
+.steps li:not(:last-child)::before{
+  z-index:1;
+  background:var(--orange);
+  transform-origin:left center;
+  transform:scaleX(0);
+}
+.steps__node{
+  position:relative;
+  z-index:2;
+  display:grid;
+  place-items:center;
+  width:var(--node);
+  height:var(--node);
+  border:2px solid var(--orange);
+  border-radius:50%;
+  font-size:13px;
+  font-weight:800;
+  font-style:italic;
+  color:var(--orange);
+}
+
+/* ── Animação em loop (4,8s) ─────────────────────────────────────────
+   A etapa 1 acende, a linha corre até a 2, que acende, a linha corre
+   até a 3, que acende; tudo fica aceso um instante e apaga junto para
+   recomeçar. Com "menos movimento", fica tudo aceso e parado. */
+.steps{--loop:4.8s}
+.steps li:nth-child(1) .steps__node{animation:stepNode1 var(--loop) ease-in-out infinite}
+.steps li:nth-child(2) .steps__node{animation:stepNode2 var(--loop) ease-in-out infinite}
+.steps li:nth-child(3) .steps__node{animation:stepNode3 var(--loop) ease-in-out infinite}
+.steps li:nth-child(1)::before{animation:stepLine1 var(--loop) cubic-bezier(.65,0,.35,1) infinite}
+.steps li:nth-child(2)::before{animation:stepLine2 var(--loop) cubic-bezier(.65,0,.35,1) infinite}
+
+@keyframes stepNode1{
+  0%       {background:transparent;color:var(--orange);box-shadow:0 0 0 0 rgba(255,166,0,0)}
+  6%       {background:var(--orange);color:var(--black);box-shadow:0 0 0 6px rgba(255,166,0,.22)}
+  14%,92%  {background:var(--orange);color:var(--black);box-shadow:0 0 0 0 rgba(255,166,0,0)}
+  100%     {background:transparent;color:var(--orange)}
+}
+@keyframes stepNode2{
+  0%,36%   {background:transparent;color:var(--orange);box-shadow:0 0 0 0 rgba(255,166,0,0)}
+  42%      {background:var(--orange);color:var(--black);box-shadow:0 0 0 6px rgba(255,166,0,.22)}
+  50%,92%  {background:var(--orange);color:var(--black);box-shadow:0 0 0 0 rgba(255,166,0,0)}
+  100%     {background:transparent;color:var(--orange)}
+}
+@keyframes stepNode3{
+  0%,70%   {background:transparent;color:var(--orange);box-shadow:0 0 0 0 rgba(255,166,0,0)}
+  76%      {background:var(--orange);color:var(--black);box-shadow:0 0 0 6px rgba(255,166,0,.22)}
+  84%,92%  {background:var(--orange);color:var(--black);box-shadow:0 0 0 0 rgba(255,166,0,0)}
+  100%     {background:transparent;color:var(--orange)}
+}
+@keyframes stepLine1{
+  0%,8%    {transform:scaleX(0);opacity:1}
+  36%,92%  {transform:scaleX(1);opacity:1}
+  100%     {transform:scaleX(1);opacity:0}
+}
+@keyframes stepLine2{
+  0%,44%   {transform:scaleX(0);opacity:1}
+  70%,92%  {transform:scaleX(1);opacity:1}
+  100%     {transform:scaleX(1);opacity:0}
+}
+/* mesma coisa na vertical (celular) */
+@keyframes stepLine1v{
+  0%,8%    {transform:scaleY(0);opacity:1}
+  36%,92%  {transform:scaleY(1);opacity:1}
+  100%     {transform:scaleY(1);opacity:0}
+}
+@keyframes stepLine2v{
+  0%,44%   {transform:scaleY(0);opacity:1}
+  70%,92%  {transform:scaleY(1);opacity:1}
+  100%     {transform:scaleY(1);opacity:0}
+}
+.steps__title{
+  display:block;
+  margin-top:12px;
+  font-size:clamp(.9rem,1vw,.98rem);
+  font-weight:800;
+  font-style:italic;
+  text-transform:uppercase;
+  color:#fff;
+}
+.steps__desc{
+  display:block;
+  margin-top:4px;
+  font-size:var(--fs-small);
+  line-height:1.45;
+  color:var(--muted);
+}
+
+/* ── Pagamento + resumo ──────────────────────────────────────────── */
+
+/* Resumo numa faixa da largura da folha: soma, desconto e valor final
+   lado a lado. Encostado à direita, ele deixava um vazio grande à
+   esquerda e parecia solto do resto. */
+.sum{padding:clamp(28px,3.4vw,40px) var(--in) 0}
+
+.text{font-size:var(--fs-body);line-height:1.55;font-weight:500}
+.text + .text{margin-top:4px}
+.text--muted{color:var(--muted);font-weight:400}
+
+.sum__calc{
+  display:grid;
+  grid-template-columns:1fr 1fr minmax(0,1.25fr);
+  gap:var(--gap);
+  padding-top:clamp(22px,2.6vw,30px);
+  border-top:2px solid var(--orange);
+}
+.sum__calc div{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:8px;
+  padding:clamp(16px,1.8vw,22px) clamp(18px,2vw,24px);
+  border-radius:calc(var(--radius) - 4px);
+  background:var(--card);
+  box-shadow:inset 0 0 0 1px var(--line);
+}
+.sum__calc dd{
+  font-size:clamp(1.2rem,1.8vw,1.5rem);
+  font-weight:700;
+  line-height:1.1;
+}
+.sum__calc .sum__off{color:var(--orange)}
+
+/* Valor final: o único bloco laranja cheio da faixa */
+.sum__calc .sum__grand{
+  background:var(--orange);
+  box-shadow:none;
+  color:var(--black);
+}
+.sum__grand dt{color:rgba(11,11,11,.7)}
+.sum__grand dd{
+  font-size:clamp(1.6rem,2.6vw,2.2rem);
+  font-weight:800;
+  font-style:italic;
+}
+
+/* Forma de pagamento: as duas parcelas lado a lado, cada uma com a
+   porcentagem em destaque, quando é paga e quanto dá em reais */
+.pay{margin:0;max-width:34rem}
+.pay__parts{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:var(--gap);
+}
+.pay__part{
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;
+  column-gap:12px;
+  padding:clamp(16px,1.8vw,22px) clamp(18px,2vw,24px);
+  border-radius:calc(var(--radius) - 4px);
+  background:var(--card);
+  box-shadow:inset 0 0 0 1px var(--line);
+}
+.pay__pct{
+  font-size:clamp(1.6rem,2.6vw,2.2rem);
+  font-weight:800;
+  font-style:italic;
+  line-height:1;
+  color:var(--orange);
+}
+.pay__when{font-size:var(--fs-body);line-height:1.35;color:var(--muted);text-wrap:balance}
+.pay__val{
+  white-space:nowrap;
+  font-size:clamp(1.1rem,1.5vw,1.3rem);
+  font-weight:700;
+}
+
+/* ── Condições + assinatura ──────────────────────────────────────── */
+
+.terms{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,22rem);
+  gap:clamp(20px,4vw,56px);
+  align-items:end;
+  margin-top:clamp(32px,4vw,48px);
+  padding:clamp(32px,4vw,48px) var(--in);
+  /* folga extra embaixo: a calha 3D ocupa a emenda logo abaixo */
+  padding-bottom:calc(clamp(32px,4vw,48px) + 24px);
+  box-shadow:inset 0 1px 0 var(--line);
+}
+.terms > .sign:only-child{grid-column:2}
+
+.list{margin:0;padding:0;list-style:none}
+.list li{
+  position:relative;
+  padding:5px 0 5px 20px;
+  font-size:var(--fs-small);
+  line-height:1.5;
+  color:rgba(255,255,255,.82);
+}
+.list li::before{
+  content:"";
+  position:absolute;
+  left:2px;top:calc(5px + .62em);
+  width:9px;height:4px;
+  background:var(--orange);
+  transform:skewX(-30deg);
+}
+
+/* Assinatura: rubrica sobre a linha e, embaixo, numa linha só, o nome
+   em destaque | cargo e empresa num tom abaixo. Tudo alinhado à
+   esquerda do bloco, que fica na coluna da direita. */
+.sign{text-align:left}
+/* rubrica em vetor (redesenhada do PDF), apoiada sobre a linha */
+.sign__img{
+  width:clamp(110px,12vw,140px);
+  height:auto;
+  margin:0 auto -8px;   /* centralizada sobre a linha */
+  position:relative;
+}
+.sign__line{
+  display:block;
+  height:1px;
+  margin-bottom:14px;
+  background:rgba(255,255,255,.45);
+}
+.sign__who{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:4px 0;
+}
+.sign__name{
+  font-size:var(--fs-body);
+  font-weight:800;
+  font-style:italic;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+.sign__role{
+  margin-left:12px;
+  padding-left:12px;
+  border-left:1px solid rgba(255,255,255,.35);
+  font-size:var(--fs-small);
+  line-height:1.2;
+  color:var(--muted);
+  white-space:nowrap;
+}
+
+/* ── Divisória: calha escadinha 3D ───────────────────────────────────
+   O canvas é transparente e fica metade sobre o fechamento, metade
+   sobre a faixa laranja: a calha cai exatamente na emenda. */
+.calha{
+  position:relative;
+  z-index:5;
+  width:100%;
+  height:152px;
+  /* o canvas tem 152px e a calha ocupa ~37px no meio dele (±18,6px do
+     centro). Centro 17px acima da emenda: a calha fica toda sobre o
+     fundo escuro e só a borda de baixo encosta na faixa laranja — no
+     meio dela a chapa é vazada e deixava o laranja aparecer. A soma
+     das margens continua 152px, então nada abaixo se mexe. */
+  margin:-93px 0 -59px;
+  pointer-events:none;
+}
+.calha canvas{
+  display:block;
+  width:100%;
+  height:100%;
+  filter:drop-shadow(0 16px 20px rgba(0,0,0,.34));
+}
+/* sem WebGL, some, em vez de deixar o vão */
+.calha--off{display:none}
+
+/* ── Aprovação: faixa laranja no pé da folha ─────────────────────── */
+
+.band{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  display:flex;
+  /* espelhada: listras à esquerda; texto e botão lado a lado,
+     encostados à direita. Empilhados, deixavam a faixa alta e com um
+     vão grande de laranja entre as listras e o texto. */
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-end;
+  /* o bloco fica à direita, mas o texto dentro dele corre à esquerda */
+  text-align:left;
+  flex-wrap:wrap;
+  gap:18px clamp(24px,3vw,40px);
+  padding:clamp(26px,3vw,38px) var(--in);
+  background:var(--orange);
+  color:var(--black);
+}
+.band__stripes{
+  position:absolute;
+  z-index:-1;
+  top:0;left:0;
+  width:min(44%,460px);
+  height:100%;
+  transform:scaleX(-1);
+}
+.band__title{
+  margin:0;
+  font-size:var(--fs-title);
+  font-weight:800;
+  font-style:italic;
+  text-transform:uppercase;
+  line-height:1;
+}
+/* largura curta: no computador a frase corria por baixo das listras */
+.band__text{max-width:40ch;margin:8px 0 0;font-size:var(--fs-body);font-weight:500;line-height:1.5}
+
+.cta{
+  flex:none;
+  white-space:nowrap;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:14px 22px;
+  border-radius:12px;
+  background:var(--black);
+  color:#fff;
+  font-size:var(--fs-body);
+  font-weight:700;
+  font-style:italic;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  text-decoration:none;
+  transition:transform .35s var(--ease),box-shadow .35s ease;
+}
+.cta svg{width:18px;height:18px;color:var(--orange);transition:transform .35s var(--ease)}
+.cta:hover{transform:translateY(-2px);box-shadow:0 12px 24px -12px rgba(0,0,0,.6)}
+.cta:hover svg{transform:translateX(3px)}
+.cta:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* ── Rodapé, fora da folha ───────────────────────────────────────── */
+
+.foot{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px 24px;
+  width:min(100% - 2 * clamp(18px,3vw,40px),var(--doc));
+  margin:0 auto;
+  padding-block:clamp(18px,3vw,32px);
+  font-size:12px;
+  color:rgba(255,255,255,.5);
+}
+/* Lema da AquaZinc, do cartão de visita */
+.foot__motto{
+  font-size:clamp(.95rem,1.3vw,1.15rem);
+  font-weight:800;
+  font-style:italic;
+  text-transform:uppercase;
+  letter-spacing:.01em;
+  color:rgba(255,255,255,.55);
+}
+
+/* ── Entradas (o JS liga só se houver IntersectionObserver) ──────── */
+
+@keyframes rise{
+  from{opacity:0;transform:translate3d(0,18px,0)}
+  to{opacity:1;transform:none}
+}
+body.has-reveal .reveal{
+  opacity:0;
+  transform:translate3d(0,20px,0);
+  transition:opacity .7s ease var(--d,0s),transform .8s var(--ease) var(--d,0s);
+}
+body.has-reveal .reveal.is-in{opacity:1;transform:none}
+
+/* ── Responsivo ──────────────────────────────────────────────────── */
+
+/* Tablet e celular: abaixo desta largura a tabela de quatro colunas
+   espreme a coluna do serviço, então ela vira cartões */
+@media (max-width:900px){
+  .head__main{max-width:none}
+  /* Em coluna, as faixas ficam só na altura do logo, longe do título */
+  .head__stripes{bottom:auto;width:42%;height:clamp(100px,22vw,150px)}
+  .bill{grid-template-columns:1fr}
+  .terms{grid-template-columns:1fr}
+  .sign{max-width:22rem}
+  .terms > .sign:only-child{grid-column:auto}
+
+
+  /* Um cartão por serviço. Embaixo, a conta lida como se fala —
+     "1 × R$ 780,00" — e o subtotal em destaque à direita. */
+  .items__label{display:block;margin-bottom:16px}
+  .row--head{display:none}
+  .row:not(.row--head){
+    grid-template-columns:auto auto 1fr;
+    grid-template-areas:
+      "what  what  what"
+      "extra extra extra"
+      "qty   price sub";
+    column-gap:6px;
+    row-gap:0;
+    align-items:center;
+    margin-bottom:14px;
+    padding:clamp(18px,3vw,24px);
+    border-radius:calc(var(--radius) - 4px);
+    background:var(--card);
+    box-shadow:inset 0 0 0 1px var(--line);
+  }
+  .row:last-child{margin-bottom:0}
+  .row__what{
+    grid-area:what;
+    margin-bottom:16px;
+    padding-bottom:16px;
+    box-shadow:inset 0 -1px 0 rgba(255,255,255,.08);
+  }
+  .row__desc{padding-left:0;max-width:none}
+  /* com etapas, o filete que fecha o bloco de texto passa para baixo delas */
+  .row:has(.row__extra) .row__what{margin-bottom:0;padding-bottom:0;box-shadow:none}
+  .row__extra{
+    grid-area:extra;
+    margin-bottom:16px;
+    padding-bottom:16px;
+    box-shadow:inset 0 -1px 0 rgba(255,255,255,.08);
+  }
+  .steps{margin-left:0}
+  .steps__label{margin-left:0;margin-top:20px}
+  .cell{padding-top:0}
+  .cell[data-k="Qtd."]{grid-area:qty}
+  .cell[data-k="Preço"]{grid-area:price}
+  .cell{text-align:left;font-size:var(--fs-small);color:var(--muted)}
+  .cell[data-k="Preço"]::before{content:"× ";color:rgba(255,255,255,.4)}
+  .cell--sub{
+    grid-area:sub;
+    text-align:right;
+    font-size:1.15rem;
+    font-weight:800;
+    font-style:italic;
+    color:#fff;
+  }
+
+  .pay__parts{grid-template-columns:1fr;gap:10px}
+  /* faixa: sem largura para texto e botão lado a lado sem invadir as listras */
+  .band{flex-direction:column;align-items:flex-end}
+
+  /* Resumo empilhado: rótulo à esquerda, valor à direita, em cada bloco */
+  .sum__calc{grid-template-columns:1fr;gap:10px;border-top:0;padding-top:0}
+  .sum__calc div{
+    flex-direction:row;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+  }
+  .sum__calc dd{font-size:1.15rem}
+  .sum__grand dd{font-size:1.5rem}
+}
+
+@media (max-width:640px){
+  .doc{width:100%;margin:0;border-radius:0}
+  .fields div{grid-template-columns:1fr;gap:4px}
+  /* fechamento: folga maior até a calha, que ocupa ~36px acima da emenda */
+  .terms{padding-bottom:84px}
+  /* faixa no celular: tudo na mesma margem esquerda, listras bem
+     discretas atrás — o bloco à direita com o texto à esquerda
+     desalinhava título, frase e botão nessa largura */
+  .band{align-items:flex-start}
+  .band__stripes{opacity:.18}
+  /* Etapas na vertical: nó à esquerda, texto ao lado, linha descendo */
+  .steps{grid-template-columns:1fr;gap:0}
+  .steps li{
+    display:grid;
+    grid-template-columns:var(--node) 1fr;
+    column-gap:14px;
+    padding-bottom:18px;
+  }
+  .steps li:last-child{padding-bottom:0}
+  .steps__node{grid-row:span 2}
+  .steps__title{margin-top:5px}
+  .steps li:not(:last-child)::after,
+  .steps li:not(:last-child)::before{
+    top:calc(var(--node) + 6px);
+    bottom:6px;
+    left:calc(var(--node) / 2 - 1px);
+    right:auto;
+    width:2px;
+    height:auto;
+  }
+  .steps li:not(:last-child)::before{transform-origin:center top;transform:scaleY(0)}
+  .steps li:nth-child(1)::before{animation-name:stepLine1v}
+  .steps li:nth-child(2)::before{animation-name:stepLine2v}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    transition-duration:.01ms !important;
+  }
+  body.has-reveal .reveal{opacity:1;transform:none}
+  /* etapas paradas, todas acesas */
+  .steps .steps__node,
+  .steps li::before{animation:none !important}
+  .steps .steps__node{background:var(--orange);color:var(--black)}
+  .steps li:not(:last-child)::before{transform:none}
+}
+
+/* O orçamento costuma virar PDF */
+@media print{
+  body{background:#fff}
+  .doc{width:100%;margin:0;box-shadow:none}
+  .cta{display:none}
+  body.has-reveal .reveal{opacity:1;transform:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
