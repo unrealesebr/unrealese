@@ -67,10 +67,19 @@
       <p class="bill__note">com desconto de R$ 2.100,00</p>
       <span class="bill__corner" aria-hidden="true"></span>
     </div>
+
+    <!-- Só no celular: liga o valor ao que vem abaixo. O cliente leigo vê
+         o preço e para; o convite com a seta animada mostra que tem mais. -->
+    <a class="peek" href="#servicos">
+      <span class="peek__text">Veja o que está incluso neste&nbsp;valor</span>
+      <span class="peek__arrow" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M10 4v12m-5-5 5 5 5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+    </a>
   </section>
 
   <!-- ═══ Serviços ═══════════════════════════════════════════════════ -->
-  <section class="items reveal">
+  <section class="items reveal" id="servicos">
     <!-- só aparece no celular, onde o cabeçalho da tabela some -->
     <p class="label items__label">Serviços</p>
     <div class="row row--head" aria-hidden="true">
