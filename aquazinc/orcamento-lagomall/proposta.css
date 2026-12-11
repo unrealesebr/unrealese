@@ -68,12 +68,23 @@ p,dl,dd{margin:0}
    linha com uma palavra só. Onde o navegador não suporta, o &nbsp;
    entre as duas últimas palavras no HTML segura a viúva. */
 p,li{text-wrap:pretty}
-.row__name,
+.row__name > span,
 .row__desc,
 .steps__desc,
 .band__text,
-.foot__motto,
 .sign__role{text-wrap:balance}
+
+/* O nome do serviço é flex (por causa do traço laranja): o texto fica
+   num span em bloco, senão o balance não se aplica e sobrava "DOS RUFOS"
+   sozinho na segunda linha. */
+.row__name > span{display:block}
+
+/* Lema: quando quebra, quebra na vírgula — cada metade é indivisível */
+.foot__motto > span{display:inline-block}
+
+/* Etapas: todas com duas linhas de apoio, do mesmo comprimento. Antes a
+   primeira quebrava e as outras não, e o ritmo das três desencontrava. */
+.steps__desc{max-width:30ch}
 
 /* Rótulo em caixa alta — o mesmo em toda a folha */
 .label{
@@ -796,6 +807,11 @@ body.has-reveal .reveal.is-in{opacity:1;transform:none}
 @media (max-width:640px){
   .doc{width:100%;margin:0;border-radius:0}
   .fields div{grid-template-columns:1fr;gap:4px}
+  /* título: "IMPERMEABILIZAÇÃO DE TELHAS" cabe numa linha — sem
+     "TELHAS" sozinho embaixo */
+  .head__title{font-size:clamp(1.15rem,6vw,1.55rem)}
+  /* lema numa linha só, encolhendo com a tela, em vez de quebrar torto */
+  .foot__motto{font-size:min(.95rem,3.8vw);white-space:nowrap}
   /* fechamento: folga maior até a calha, que ocupa ~36px acima da emenda */
   .terms{padding-bottom:84px}
   /* faixa no celular: tudo na mesma margem esquerda, listras bem
@@ -848,4 +864,12 @@ body.has-reveal .reveal.is-in{opacity:1;transform:none}
   .cta{display:none}
   body.has-reveal .reveal{opacity:1;transform:none}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* Telas bem estreitas (≤360px): parcelas mais compactas, para "na
+   aprovação" não quebrar deixando "na" sozinho */
+@media (max-width:360px){
+  .pay__part{column-gap:8px;padding-inline:14px}
+  .pay__pct{font-size:1.35rem}
+  .pay__val{font-size:1rem}
 }
